@@ -1,0 +1,6 @@
+data/
+ec_results/
+b_00_ec_input_*.rds
+.RData
+.Rhistory
+.DS_Store

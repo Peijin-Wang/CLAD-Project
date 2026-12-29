@@ -1,0 +1,58 @@
+01_funs.R: EC summary statistics; data generating; EC borrowing models.
+01_jags.R: create JAGS model for Bayesian models.
+01_one_iter.R: one iterations for operating characteristics.
+02_other_plots.R: create other plots in the manuscript.
+02_other_tables.R: generate LaTeX for Table 1 comparing CTOT-20 and LTOG patient characteristics under the ideal and practical baseline definitions.
+--------------------------------------------------------------------------------
+
+# Simulation I: Operation Characteristics
+
+## Main Analysis
+a_01_run.R: run simulations on operating characteristics.
+a_01_proceed.R: proceed simulation results.
+a_01_simulations folder: simulation results.
+a_01_1.sh, a_01_2.sh, a_01_3.sh: bash code.
+
+## Sensitivity Analysis on Baseline Definitions
+c_01_run.R: run simulations on operating characteristics.
+c_01_proceed.R: proceed simulation results.
+c_01_simulations folder: simulation results.
+c_01_1.sh, c_01_2.sh, c_01_3.sh: bash code by allocation ratio.
+--------------------------------------------------------------------------------
+
+# Simulation II: Design Considerations
+
+b_00_ec_input_ideal.rds: EC summary statistics and MAP prior under ideal baseline.
+b_00_ec_input_pract1.rds: EC summary statistics and MAP prior under practical baseline.
+
+## Main Analyses
+### Find n
+b_01_run.R: fixed allocation ratio, find optimal n.
+b_01_proceed.R: proceed design simulation results.
+b_01_param.rds: design simulation results as input for operating characteristics check.
+b_01_simulation folder: design simulation results.
+b_01_1.sh: bash code.
+
+### Find B
+b_02_run.R: fixed n, find optimal B.
+b_02_proceed.R: proceed design simulation results.
+b_02_param.rds: design simulation results as input for operating characteristics check.
+b_02_simulation folder: design simulation results.
+b_02_1.sh: bash code.
+
+### Find n_cc
+b_03_run.R: fixed n_t, find optimal n_cc.
+b_03_proceed.R: proceed design simulation results.
+b_03_param.rds: design simulation results as input for operating characteristics check.
+b_03_simulation folder: design simulation results.
+b_03_1.sh: bash code.
+
+### Check Operating Characteristics of Optimal Design
+b_04_oc_check.R: check operating characteristics.
+b_04_1.sh, b_04_2.sh: bash code by treatment effect.
+b_04_simulations folder: simulation results.
+
+### Other Parameter Settings (no saving)
+b_05_run.R: analog to b_01_run.R but with parameter settings that cannot save RCT samples.
+b_05_1.sh: bash code.
+b_05_simualtions folder: simulation results.
