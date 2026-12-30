@@ -7,7 +7,7 @@ rm(list = ls())
 
 library(tidyverse)
 
-setwd("/hpc/home/pw134/ra_clad_sim/20260403")
+setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 source("01_funs.R")
 

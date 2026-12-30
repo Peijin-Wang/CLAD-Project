@@ -20,7 +20,7 @@ args <- (commandArgs(TRUE))
 lambda_id <- as.numeric(args[1]); #lambda_id <- 1
 job_id <- as.numeric(args[2]); #job_id <- 1
 
-# setwd("/hpc/home/pw134/ra_clad_sim/20260403")
+# setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 # (1) generate parameter settings
 param_01 <- readRDS("b_01_param.rds") %>% filter(B == 1)

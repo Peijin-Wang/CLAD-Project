@@ -9,7 +9,7 @@ library(latex2exp)
 library(patchwork)
 library(ggsci)
 
-setwd("/hpc/home/pw134/ra_clad_sim/20260403")
+setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 # 1 summary data ####
 summary_output <- function(...) {
@@ -110,22 +110,10 @@ summary_int <- summary_output_int()
 
 
 # 2 plot functions ####
-## (1) background (overlap) color ####
-bg_rects <- readRDS("plots/overlap_rds/bg_rects_pract1.rds")
-line_pal <- RColorBrewer::brewer.pal(3, "Dark2")
-cat_colors <- c(
-  "Severe: < 0.75"     = line_pal[1],
-  "Moderate: 0.75–0.8" = line_pal[2],
-  "Mild: ≥ 0.8"        = line_pal[3],
-  "Unknown"            = "grey80"
-)
-
 # treatment effect bias
 btrtbias_plot_fun <- function(trt, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt, d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
-    geom_rect(data = bg_rects %>% filter(d_sd %in% unique(d_sd)[d_sd_values]), aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf, fill = cat),
-              inherit.aes = FALSE, alpha = 0.15, color = NA) +
     geom_point(data = df, aes(x = d_mu, y = b_trt.bias, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = b_trt.bias, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -133,10 +121,6 @@ btrtbias_plot_fun <- function(trt, d_sd_values) {
       d_sd = as_labeller(function(x) paste0("Delta[sigma]==", x), label_parsed)
     )) +
     scale_color_nejm(name = "Method") +
-    scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "Bias", color = NULL) +
     theme_bw()
 }
@@ -146,8 +130,6 @@ btrtbias_plot_fun <- function(trt, d_sd_values) {
 btrtmse_plot_fun <- function(trt, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt, d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
-    geom_rect(data = bg_rects %>% filter(d_sd %in% unique(d_sd)[d_sd_values]), aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf, fill = cat),
-              inherit.aes = FALSE, alpha = 0.15, color = NA) +
     geom_point(data = df, aes(x = d_mu, y = b_trt.mse, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = b_trt.mse, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -155,10 +137,6 @@ btrtmse_plot_fun <- function(trt, d_sd_values) {
       d_sd = as_labeller(function(x) paste0("Delta[sigma]==", x), label_parsed)
     )) +
     scale_color_nejm(name = "Method") +
-    scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "MSE", color = NULL) +
     theme_bw()
 }
@@ -167,9 +145,6 @@ btrtmse_plot_fun <- function(trt, d_sd_values) {
 error_plot_fun <- function(trt, y, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt, d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
-    geom_rect(data = bg_rects %>% filter(d_sd %in% unique(d_sd)[d_sd_values]), 
-              aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf, fill = cat),
-              inherit.aes = FALSE, alpha = 0.15, color = NA) +
     geom_point(data = df, aes(x = d_mu, y = rej, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = rej, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -177,10 +152,6 @@ error_plot_fun <- function(trt, y, d_sd_values) {
       d_sd = as_labeller(function(x) paste0("Delta[sigma]==", x), label_parsed)
     )) +
     scale_color_nejm(name = "Method") +
-    scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = y, color = NULL) +
     theme_bw()
 }
@@ -189,9 +160,6 @@ error_plot_fun <- function(trt, y, d_sd_values) {
 calpow_plot_fun <- function(trt, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt, d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
-    geom_rect(data = bg_rects %>% filter(d_sd %in% unique(d_sd)[d_sd_values]), 
-              aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf, fill = cat),
-              inherit.aes = FALSE, alpha = 0.15, color = NA) +
     geom_point(data = df, aes(x = d_mu, y = calpow.rej, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = calpow.rej, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -199,10 +167,6 @@ calpow_plot_fun <- function(trt, d_sd_values) {
       d_sd = as_labeller(function(x) paste0("Delta[sigma]==", x), label_parsed)
     )) +
     scale_color_nejm(name = "Method") +
-    scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "Calibrated power", color = NULL) +
     theme_bw()
 }
@@ -211,9 +175,6 @@ calpow_plot_fun <- function(trt, d_sd_values) {
 ess_plot_fun <- function(trt, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt,d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
-    geom_rect(data = bg_rects %>% filter(d_sd %in% unique(d_sd)[d_sd_values]), 
-              aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf, fill = cat),
-              inherit.aes = FALSE, alpha = 0.15, color = NA) +
     geom_point(data = df, aes(x = d_mu, y = ess, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = ess, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -221,21 +182,33 @@ ess_plot_fun <- function(trt, d_sd_values) {
       d_sd = as_labeller(function(x) paste0("Delta[sigma]==", x), label_parsed)
     )) +
     scale_color_nejm(name = "Method") +
-    scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "ESS", color = NULL) +
     theme_bw()
 }
 
-pdf("plots/sim_sensitivity_plots/sensitivity_oc.pdf", width = 9, height = 9)
-(btrtbias_plot_fun(0, c(1)) /
-  btrtmse_plot_fun(0, c(1)) /
-  error_plot_fun(0, "Type I error", c(1)) /
-  error_plot_fun(0.1, "Power", c(1)) ) +
-  plot_layout(guides = "collect") &
-  theme(legend.position = "bottom") &
-  guides(color = guide_legend(nrow = 2), fill = guide_legend(nrow = 2)
-  )
-dev.off()
+# Sensitivity analysis figures
+panels <- list(
+  btrtbias_plot_fun(0, 1),
+  btrtmse_plot_fun(0, 1),
+  error_plot_fun(0, "Type I error", 1),
+  error_plot_fun(0.1, "Power", 1)
+)
+
+save_sensitivity <- function(filename, limits = NULL) {
+  plots <- lapply(panels, function(p) {
+    if (!is.null(limits)) {
+      ticks <- seq(limits[1], limits[2], length.out = 4)
+      p <- p + scale_x_continuous(breaks = ticks) +
+        scale_y_continuous(breaks = ticks) +
+        coord_cartesian(xlim = limits, ylim = limits, expand = FALSE)
+    }
+    p + guides(color = guide_legend(nrow = 2)) + theme(legend.position = "bottom")
+  })
+  figure <- wrap_plots(plots, ncol = 1, guides = "collect") +
+    plot_annotation(theme = theme(legend.position = "bottom"))
+  ggsave(file.path("plots/sim_sensitivity_plots", filename), figure,
+         width = 9, height = 9)
+}
+
+save_sensitivity("sensitivity_oc_full.pdf")
+save_sensitivity("sensitivity_oc.pdf", c(0, 0.015))

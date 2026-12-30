@@ -9,7 +9,7 @@ library(latex2exp)
 library(patchwork)
 library(ggsci)
 
-setwd("/hpc/home/pw134/ra_clad_sim/20260403")
+setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 # 1 summary data ####
 summary_output <- function(...) {
@@ -134,9 +134,9 @@ btrtbias_plot_fun <- function(trt, d_sd_values) {
     )) +
     scale_color_nejm(name = "Method") +
     scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
+                      labels = c(TeX("Severe: $OA < 0.75$"), 
+                                 TeX("Moderate: $0.75\\leq OA < 0.8$"),
+                                 TeX("Mild: $OA \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "Bias", color = NULL) +
     theme_bw()
 }
@@ -156,9 +156,9 @@ btrtmse_plot_fun <- function(trt, d_sd_values) {
     )) +
     scale_color_nejm(name = "Method") +
     scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
+                      labels = c(TeX("Severe: $OA < 0.75$"), 
+                                 TeX("Moderate: $0.75\\leq OA < 0.8$"),
+                                 TeX("Mild: $OA \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "MSE", color = NULL) +
     theme_bw()
 }
@@ -178,9 +178,9 @@ error_plot_fun <- function(trt, y, d_sd_values) {
     )) +
     scale_color_nejm(name = "Method") +
     scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
+                      labels = c(TeX("Severe: $OA < 0.75$"), 
+                                 TeX("Moderate: $0.75\\leq OA < 0.8$"),
+                                 TeX("Mild: $OA \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = y, color = NULL) +
     theme_bw()
 }
@@ -200,9 +200,9 @@ calpow_plot_fun <- function(trt, d_sd_values) {
     )) +
     scale_color_nejm(name = "Method") +
     scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
+                      labels = c(TeX("Severe: $OA < 0.75$"), 
+                                 TeX("Moderate: $0.75\\leq OA < 0.8$"),
+                                 TeX("Mild: $OA \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "Calibrated power", color = NULL) +
     theme_bw()
 }
@@ -222,9 +222,9 @@ ess_plot_fun <- function(trt, d_sd_values) {
     )) +
     scale_color_nejm(name = "Method") +
     scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
-                      labels = c(TeX("Severe: $ov < 0.75$"), 
-                                 TeX("Moderate: $0.75\\leq ov < 0.8$"),
-                                 TeX("Mild: $ov \\geq 0.8$"))) +
+                      labels = c(TeX("Severe: $OA < 0.75$"), 
+                                 TeX("Moderate: $0.75\\leq OA < 0.8$"),
+                                 TeX("Mild: $OA \\geq 0.8$"))) +
     labs(x = TeX(r'($\Delta_\theta$)'), y = "ESS", color = NULL) +
     theme_bw()
 }
@@ -235,8 +235,7 @@ pdf("plots/sim_plots/sim_combined.pdf", width = 10, height = 11)
     error_plot_fun(0, "Type I error", c(2))/
     error_plot_fun(0.125, "Power", c(2))) +
   plot_layout(guides = "collect") +
-  plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
-  theme(legend.position = "right")
+  plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")")
 dev.off()
 
 
@@ -255,13 +254,13 @@ dev.off()
 pdf("plots/sim_plots/power.pdf", width = 9, height = 9)
 ((error_plot_fun(0.1, "Power", c(1,2,3)) + ggtitle("Treatment effect = 0.1")) /
     (error_plot_fun(0.125, "Power", c(1,2)) + ggtitle("Treatment effect = 0.125"))) +
-  plot_layout(guides = "collect") & theme(legend.position = "right")
+  plot_layout(guides = "collect")
 dev.off()
 
 pdf("plots/sim_plots/cal_power.pdf", width = 9, height = 10)
 ((calpow_plot_fun(0.1, c(1,2,3)) + ggtitle("Treatment effect = 0.1")) /
     (calpow_plot_fun(0.125, c(1,2,3)) + ggtitle("Treatment effect = 0.125"))) +
-  plot_layout(guides = "collect") & theme(legend.position = "right")
+  plot_layout(guides = "collect")
 dev.off()
 
 pdf("plots/sim_plots/ess_0.pdf", width = 9, height = 6)

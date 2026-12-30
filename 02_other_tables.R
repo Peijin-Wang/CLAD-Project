@@ -80,3 +80,37 @@ latex <- kable(table1, format = "latex", booktabs = TRUE, row.names = FALSE,
   kable_styling(latex_options = "scale_down", position = "center")
 
 latex
+
+
+# EC Summary Statistics ####
+read_summary <- function(file, label) {
+  r  <- readRDS(file)
+  dt <- r$dt_ec
+  mu <- r$mu_ec; sdv <- r$sd_ec
+  n1 <- sum(dt$ec_id == 1)
+  n2 <- sum(dt$ec_id == 2)
+  s1 <- dt %>% filter(ec_id == 1) %>% summarise(m = mean(y, na.rm = TRUE), s = sd(y, na.rm = TRUE))
+  s2 <- dt %>% filter(ec_id == 2) %>% summarise(m = mean(y, na.rm = TRUE), s = sd(y, na.rm = TRUE))
+  mu_ec_mean <- mean(as.numeric(mu), na.rm = TRUE)
+  sd_ec_mean <- mean(as.numeric(sdv), na.rm = TRUE)
+  tibble(
+    Baseline = label,
+    n1 = n1,
+    `id=1 mean (sd)` = sprintf("%.3f (%.3f)", s1$m, s1$s),
+    n2 = n2,
+    `id=2 mean (sd)` = sprintf("%.3f (%.3f)", s2$m, s2$s),
+    n  = n1 + n2,
+    `mu_ec (sd_ec)`  = sprintf("%.3f (%.3f)", mu_ec_mean, sd_ec_mean)
+  )
+}
+
+dir_base <- "ec_results"
+tbl <- bind_rows(
+  read_summary(file.path(dir_base, "ec_results_ideal.rds"),  "Ideal"),
+  read_summary(file.path(dir_base, "ec_results_pract1.rds"), "Pract1"),
+  read_summary(file.path(dir_base, "ec_results_pract2.rds"), "Pract2")
+)
+
+# --- Generate LaTeX table ---
+tbl %>%
+  kable(format = "latex", booktabs = TRUE)

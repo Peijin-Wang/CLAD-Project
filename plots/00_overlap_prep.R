@@ -14,7 +14,7 @@ library(ggsci)
 library(latex2exp)
 library(overlapping)
 
-setwd("/hpc/home/pw134/ra_clad_sim/20260403")
+setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 # Ideal Baseline ####
 # (1) build overlap data frame ####

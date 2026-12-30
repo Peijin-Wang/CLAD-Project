@@ -3,7 +3,7 @@
 #
 # 2026-4-3
 
-setwd("/hpc/home/pw134/ra_clad_sim/20260403")
+setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 # no borrowing ####
 cat("model {

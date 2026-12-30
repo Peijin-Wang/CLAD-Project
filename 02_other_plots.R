@@ -16,7 +16,6 @@ library(overlapping)  # for overlap() to compute density overlap areas
 library(latex2exp)    # for TeX() → allows real LaTeX-like math in axis labels
 library(kableExtra)
 
-# setwd("/hpc/home/pw134/ra_clad_sim/20260403")
 setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 ec_results <- readRDS(paste0("ec_results/ec_results_ideal.rds"))
@@ -105,13 +104,13 @@ ggplot(ovl_df, aes(x = d_mu, y = d_sd)) +
   geom_tile(aes(color = cat), fill = NA, linewidth = 2.0, alpha = 0.8) +
   scale_fill_gradient(limits = c(ovl_min, ovl_max),
                       low = "white", high = pal_nejm()(3)[2],
-                      name = "Overlap Area (OV)") +
+                      name = "Overlap Area (OA)") +
   scale_color_manual(values = c("Severe: < 0.75" = line_pal[1],
                                 "Moderate: 0.75–0.8" = line_pal[2],
                                 "Mild: ≥ 0.8" = line_pal[3]),
-                     labels = c(TeX("Severe: $OV < 0.75$"), 
-                                TeX("Moderate: $0.75\\leq OV < 0.8$"),
-                                TeX("Mild: $OV \\geq 0.8$")),
+                     labels = c(TeX("Severe: $OA < 0.75$"), 
+                                TeX("Moderate: $0.75\\leq OA < 0.8$"),
+                                TeX("Mild: $OA \\geq 0.8$")),
                      name = "Heterogeneity") +
   labs(x = TeX("$\\Delta_\\theta$"), y = TeX("$\\Delta_\\sigma$")) +
   # guides(fill  = guide_colorbar(title.position = "top", barwidth = 8, order = 1),
@@ -122,36 +121,5 @@ dev.off()
 
 
 
-# EC Summary Statistics ####
-read_summary <- function(file, label) {
-  r  <- readRDS(file)
-  dt <- r$dt_ec
-  mu <- r$mu_ec; sdv <- r$sd_ec
-  n1 <- sum(dt$ec_id == 1)
-  n2 <- sum(dt$ec_id == 2)
-  s1 <- dt %>% filter(ec_id == 1) %>% summarise(m = mean(y, na.rm = TRUE), s = sd(y, na.rm = TRUE))
-  s2 <- dt %>% filter(ec_id == 2) %>% summarise(m = mean(y, na.rm = TRUE), s = sd(y, na.rm = TRUE))
-  mu_ec_mean <- mean(as.numeric(mu), na.rm = TRUE)
-  sd_ec_mean <- mean(as.numeric(sdv), na.rm = TRUE)
-  tibble(
-    Baseline = label,
-    n1 = n1,
-    `id=1 mean (sd)` = sprintf("%.3f (%.3f)", s1$m, s1$s),
-    n2 = n2,
-    `id=2 mean (sd)` = sprintf("%.3f (%.3f)", s2$m, s2$s),
-    n  = n1 + n2,
-    `mu_ec (sd_ec)`  = sprintf("%.3f (%.3f)", mu_ec_mean, sd_ec_mean)
-  )
-}
 
-dir_base <- "ec_results"
-tbl <- bind_rows(
-  read_summary(file.path(dir_base, "ec_results_ideal.rds"),  "Ideal"),
-  read_summary(file.path(dir_base, "ec_results_pract1.rds"), "Pract1"),
-  read_summary(file.path(dir_base, "ec_results_pract2.rds"), "Pract2")
-)
-
-# --- Generate LaTeX table ---
-tbl %>%
-  kable(format = "latex", booktabs = TRUE)
 

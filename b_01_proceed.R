@@ -10,7 +10,7 @@ library(patchwork)
 library(ggsci)
 library(kableExtra)
 
- setwd("/hpc/home/pw134/ra_clad_sim/20260403")
+setwd("/Users/wangpeijin/Desktop/RA/CLAD/simulation/20260403")
 
 # ---- 1) Fixed B, change N ----
 ## ---- Parameter settings ----
@@ -105,27 +105,6 @@ summary_B <- combined_B %>% left_join(no_borrow, by = "n") %>%
          n_cc = round(n/(B+1)),
          n_t = n - n_cc,
          savings = n_cc_ref - n_cc)
-
-
-ggplot(summary_B, aes(x = factor(method), fill = factor(d_mu), color = factor(d_mu))) +
-  # geom_bar(aes(y = N_max), stat = "identity", position = position_dodge(width = 0.9),
-  #          fill = NA, linetype = "dashed", linewidth = 0.5) + 
-  geom_bar(aes(y = B), stat = "identity", position = position_dodge(width = 0.9),
-           alpha = 0.8) +
-  # geom_text(aes(y = n + 10, label = savings),
-  #           position = position_dodge(width = 0.9), size = 3, vjust = 0,
-  #           fontface = "bold", alpha = 1) +
-  # facet_wrap(~ B,
-  #            labeller = labeller(
-  #              B = as_labeller(function(x) paste0("Allocation ratio = ", x)))) +
-  scale_fill_brewer(palette = "Dark2") +
-  scale_color_brewer(palette = "Dark2") +
-  labs(x = "Method", y = "Allocation ratio", color = "Heterogeneity",
-       fill = "Heterogeneity") +
-  #ylim(c(0, 500)) +
-  theme_bw() +
-  theme(legend.position = "bottom")
-
 
 p2_1 <- ggplot(summary_B, aes(x = factor(method), fill = factor(d_mu), color = factor(d_mu))) +
   geom_bar(aes(y = n_cc_ref), stat = "identity", position = position_dodge(width = 0.9),
@@ -225,7 +204,8 @@ combined <- do.call(rbind, data_list) %>%
   left_join(scenarios, by = "case") %>% 
   mutate(abs_b_trt.bias = abs(b_trt.bias)) %>% 
   mutate(method = factor(method, labels = c("No-borrow", "Full-borrow", "Test-then-pool", "rMAP-ppp", "CP")),
-         d_mu = factor(d_mu, labels = c("Mild", "Moderate", "Severe")))
+         d_mu = factor(d_mu, labels = c("Mild", "Moderate", "Severe"))) %>%
+  filter(method != "Full-borrow")
 
 nejm_selected <- c("No-borrow" = pal_nejm()(8)[1], "Full-borrow" = pal_nejm()(8)[2],
                    "Test-then-pool" = pal_nejm()(8)[3], "rMAP-ppp" = pal_nejm()(8)[7],
@@ -240,34 +220,22 @@ no_borrow <- summary1 %>% filter(lambda == 0, method == "No-borrow") %>%
   dplyr::select(d_mu, baseline_bias = abs_b_trt.bias, baseline_mse = b_trt.mse)
 # complete results
 df_plot <- summary1 %>% filter(lambda == 0) %>% left_join(no_borrow, by = "d_mu")
-# background color
-bg_grid <- no_borrow %>%
-  rowwise() %>%
-  reframe({ 
-    bias_seq <- seq(0, max(df_plot$abs_b_trt.bias) * 1.1, by = 0.001)
-    mse_seq  <- seq(0, max(df_plot$b_trt.mse) * 1.1,      by = 0.001)
-    expand.grid(
-      d_mu       = d_mu,
-      bg_bias    = bias_seq,
-      bg_mse     = mse_seq,
-      baseline_bias = baseline_bias,
-      baseline_mse  = baseline_mse
-    )
-  }) %>%
-  mutate(score = sqrt(pmax(bg_bias - baseline_bias, 0)^2 + pmax(bg_mse  - baseline_mse,  0)^2))
+
+# Fit each design to its observed values, with padding for circles and labels.
+bias_mse_axes <- list(
+  scale_x_continuous(expand = expansion(mult = 0.20), n.breaks = 4),
+  scale_y_continuous(expand = expansion(mult = 0.20), n.breaks = 4)
+)
 
 p1_2 <- ggplot() +
-  geom_tile(data = bg_grid, aes(x = bg_bias, y = bg_mse, fill = score),
-            width = 0.001, height = 0.001) +
-  scale_fill_gradient(low  = "#F7FBFF",high = "#08306B", guide = "none") +
+  bias_mse_axes +
   geom_vline(data = no_borrow, aes(xintercept = baseline_bias),
              linetype = "dashed", color = "gray40", linewidth = 0.5) +
   geom_hline(data = no_borrow, aes(yintercept = baseline_mse),
              linetype = "dashed", color = "gray40", linewidth = 0.5) +
-  ggnewscale::new_scale_fill() +
   geom_point(data = df_plot,
              aes(x = abs_b_trt.bias, y = b_trt.mse, size = n, fill = method),
-             shape = 21, alpha = 0.6) +
+             shape = 21, alpha = 0.7) +
   ggrepel::geom_label_repel(data = df_plot,
                             aes(x = abs_b_trt.bias, y = b_trt.mse,
                                 label = round(rej, 2),
@@ -292,7 +260,7 @@ p1_2 <- ggplot() +
   )) +
   labs(x = "Absolute bias", y = "MSE") +
   theme_bw() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom", panel.spacing.x = grid::unit(0.5, "in"))
 
 
 # ---- 2) Fixed N, change B ----
@@ -305,34 +273,16 @@ no_borrow <- summary2 %>% filter(lambda == 0, method == "No-borrow") %>%
   dplyr::select(d_mu, baseline_bias = abs_b_trt.bias, baseline_mse = b_trt.mse)
 # complete results
 df_plot <- summary2 %>% filter(lambda == 0) %>% left_join(no_borrow, by = "d_mu")
-# background color
-bg_grid <- no_borrow %>%
-  rowwise() %>%
-  reframe({ 
-    bias_seq <- seq(0, max(df_plot$abs_b_trt.bias) * 1.1, by = 0.001)
-    mse_seq  <- seq(0, max(df_plot$b_trt.mse) * 1.1,      by = 0.001)
-    expand.grid(
-      d_mu       = d_mu,
-      bg_bias    = bias_seq,
-      bg_mse     = mse_seq,
-      baseline_bias = baseline_bias,
-      baseline_mse  = baseline_mse
-    )
-  }) %>%
-  mutate(score = sqrt(pmax(bg_bias - baseline_bias, 0)^2 + pmax(bg_mse  - baseline_mse,  0)^2))
 
 p2_2 <- ggplot() +
-  geom_tile(data = bg_grid, aes(x = bg_bias, y = bg_mse, fill = score),
-            width = 0.001, height = 0.001) +
-  scale_fill_gradient(low  = "#F7FBFF",high = "#08306B", guide = "none") +
+  bias_mse_axes +
   geom_vline(data = no_borrow, aes(xintercept = baseline_bias),
              linetype = "dashed", color = "gray40", linewidth = 0.5) +
   geom_hline(data = no_borrow, aes(yintercept = baseline_mse),
              linetype = "dashed", color = "gray40", linewidth = 0.5) +
-  ggnewscale::new_scale_fill() +
   geom_point(data = df_plot,
              aes(x = abs_b_trt.bias, y = b_trt.mse, size = n_cc, fill = method),
-             shape = 21, alpha = 0.6) +
+             shape = 21, alpha = 0.7) +
   ggrepel::geom_label_repel(data = df_plot,
                             aes(x = abs_b_trt.bias, y = b_trt.mse,
                                 label = round(rej, 2),
@@ -357,7 +307,7 @@ p2_2 <- ggplot() +
   )) +
   labs(x = "Absolute bias", y = "MSE") +
   theme_bw() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom", panel.spacing.x = grid::unit(0.5, "in"))
 
 
 
@@ -370,34 +320,16 @@ no_borrow <- summary3 %>% filter(lambda == 0, method == "No-borrow") %>%
   dplyr::select(d_mu, baseline_bias = abs_b_trt.bias, baseline_mse = b_trt.mse)
 # complete results
 df_plot <- summary3 %>% filter(lambda == 0) %>% left_join(no_borrow, by = "d_mu")
-# background color
-bg_grid <- no_borrow %>%
-  rowwise() %>%
-  reframe({ 
-    bias_seq <- seq(0, max(df_plot$abs_b_trt.bias) * 1.1, by = 0.001)
-    mse_seq  <- seq(0, max(df_plot$b_trt.mse) * 1.1,      by = 0.001)
-    expand.grid(
-      d_mu       = d_mu,
-      bg_bias    = bias_seq,
-      bg_mse     = mse_seq,
-      baseline_bias = baseline_bias,
-      baseline_mse  = baseline_mse
-    )
-  }) %>%
-  mutate(score = sqrt(pmax(bg_bias - baseline_bias, 0)^2 + pmax(bg_mse  - baseline_mse,  0)^2))
 
 p3_2 <- ggplot() +
-  geom_tile(data = bg_grid, aes(x = bg_bias, y = bg_mse, fill = score),
-            width = 0.001, height = 0.001) +
-  scale_fill_gradient(low  = "#F7FBFF",high = "#08306B", guide = "none") +
+  bias_mse_axes +
   geom_vline(data = no_borrow, aes(xintercept = baseline_bias),
              linetype = "dashed", color = "gray40", linewidth = 0.5) +
   geom_hline(data = no_borrow, aes(yintercept = baseline_mse),
              linetype = "dashed", color = "gray40", linewidth = 0.5) +
-  ggnewscale::new_scale_fill() +
   geom_point(data = df_plot,
              aes(x = abs_b_trt.bias, y = b_trt.mse, size = n_cc, fill = method),
-             shape = 21, alpha = 0.6) +
+             shape = 21, alpha = 0.7) +
   ggrepel::geom_label_repel(data = df_plot,
                             aes(x = abs_b_trt.bias, y = b_trt.mse,
                                 label = round(rej, 2),
@@ -422,38 +354,40 @@ p3_2 <- ggplot() +
   )) +
   labs(x = "Absolute bias", y = "MSE") +
   theme_bw() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom", panel.spacing.x = grid::unit(0.5, "in"))
 
 
 
-pdf("plots/design_plots/design_n.pdf", width = 7, height = 8)
+pdf("plots/design_plots/design_n.pdf", width = 9, height = 8)
 (p1_1 / p1_2) +
   plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")")
 dev.off()
 
-pdf("plots/design_plots/design_B.pdf", width = 7, height = 8)
+pdf("plots/design_plots/design_B.pdf", width = 9, height = 8)
 (p2_1 / p2_2) +
   plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")")
 dev.off()
 
-pdf("plots/design_plots/design_n_cc.pdf", width = 7, height = 8)
+pdf("plots/design_plots/design_n_cc.pdf", width = 9, height = 8)
 (p3_1 / p3_2) +
   plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")")
 dev.off()
 
+
+
 ###########
 row1 <- ((p1_1 + ggtitle("a.")) / p1_2) +
-  plot_layout(guides = "collect", widths = 1) &
-  theme(legend.position = "bottom")
+  plot_layout(guides = "collect", widths = 1) +
+  plot_annotation(theme = theme(legend.position = "bottom"))
 
 row2 <- ((p2_1 + ggtitle("b.")) / p2_2) +
-  plot_layout(guides = "collect", widths = 1) &
-  theme(legend.position = "bottom")
+  plot_layout(guides = "collect", widths = 1) +
+  plot_annotation(theme = theme(legend.position = "bottom"))
 
 row3 <- ((p3_1 + ggtitle("c.")) / p3_2) +
-  plot_layout(guides = "collect", widths = 1) &
-  theme(legend.position = "bottom")
-pdf("plots/design_plots/design.pdf", width = 10, height = 24)
+  plot_layout(guides = "collect", widths = 1) +
+  plot_annotation(theme = theme(legend.position = "bottom"))
+pdf("plots/design_plots/design.pdf", width = 9, height = 24)
 wrap_elements(row1) / wrap_elements(row2) / wrap_elements(row3) +
   plot_layout(heights = c(1, 1, 1))
 dev.off()
