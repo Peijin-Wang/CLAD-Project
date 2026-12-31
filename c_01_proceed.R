@@ -110,10 +110,30 @@ summary_int <- summary_output_int()
 
 
 # 2 plot functions ####
+bg_rects <- readRDS("plots/overlap_rds/bg_rects_pract1.rds")
+line_pal <- RColorBrewer::brewer.pal(3, "Dark2")
+cat_colors <- c(
+  "Severe: < 0.75"     = line_pal[1],
+  "Moderate: 0.75–0.8" = line_pal[2],
+  "Mild: ≥ 0.8"        = line_pal[3],
+  "Unknown"            = "grey80"
+)
+
+# Practical baseline has one Delta-sigma setting.
+oa_background <- list(
+  geom_rect(data = bg_rects, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf,
+                                fill = cat), inherit.aes = FALSE, alpha = 0.15, color = NA),
+  scale_fill_manual(values = cat_colors, name = "Heterogeneity", drop = FALSE,
+                      labels = c(TeX("Severe: $OA < 0.75$"), 
+                                 TeX("Moderate: $0.75\\leq OA < 0.8$"),
+                                 TeX("Mild: $OA \\geq 0.8$")))
+)
+
 # treatment effect bias
 btrtbias_plot_fun <- function(trt, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt, d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
+    oa_background +
     geom_point(data = df, aes(x = d_mu, y = b_trt.bias, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = b_trt.bias, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -130,6 +150,7 @@ btrtbias_plot_fun <- function(trt, d_sd_values) {
 btrtmse_plot_fun <- function(trt, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt, d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
+    oa_background +
     geom_point(data = df, aes(x = d_mu, y = b_trt.mse, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = b_trt.mse, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -145,6 +166,7 @@ btrtmse_plot_fun <- function(trt, d_sd_values) {
 error_plot_fun <- function(trt, y, d_sd_values) {
   df <- summary %>% dplyr::filter(lambda == trt, d_sd %in% unique(d_sd)[d_sd_values])
   ggplot() +
+    oa_background +
     geom_point(data = df, aes(x = d_mu, y = rej, group = method, color = method)) +
     geom_line(data = df, aes(x = d_mu, y = rej, group = method, color = method)) +
     facet_grid(d_sd ~ B, labeller = labeller(
@@ -194,21 +216,11 @@ panels <- list(
   error_plot_fun(0.1, "Power", 1)
 )
 
-save_sensitivity <- function(filename, limits = NULL) {
-  plots <- lapply(panels, function(p) {
-    if (!is.null(limits)) {
-      ticks <- seq(limits[1], limits[2], length.out = 4)
-      p <- p + scale_x_continuous(breaks = ticks) +
-        scale_y_continuous(breaks = ticks) +
-        coord_cartesian(xlim = limits, ylim = limits, expand = FALSE)
-    }
-    p + guides(color = guide_legend(nrow = 2)) + theme(legend.position = "bottom")
-  })
-  figure <- wrap_plots(plots, ncol = 1, guides = "collect") +
-    plot_annotation(theme = theme(legend.position = "bottom"))
-  ggsave(file.path("plots/sim_sensitivity_plots", filename), figure,
-         width = 9, height = 9)
-}
+figure <- wrap_plots(panels, ncol = 1, guides = "collect") +
+  plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")")
 
-save_sensitivity("sensitivity_oc_full.pdf")
-save_sensitivity("sensitivity_oc.pdf", c(0, 0.015))
+# Keep both existing filenames for manuscript references.
+for (filename in c("sensitivity_oc.pdf", "sensitivity_oc_full.pdf")) {
+  ggsave(file.path("plots/sim_sensitivity_plots", filename), figure,
+         width = 10, height = 11, units = "in")
+}
